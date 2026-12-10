@@ -42,3 +42,13 @@ test('topup fills SOL up to solTopup (not +solTopup) and only below solMin', () 
   const sol = Object.fromEntries(p.transfers.filter((t) => t.kind === 'SOL').map((t) => [t.label, t.amount]));
   assert.deepEqual(sol, { 'TRADER-01': 0.015, 'TRADER-03': 0.04 });
 });
+
+test('topup refills a creator under creatorUsdpMin up to creatorUsdpInit', () => {
+  const r = [
+    { index: 0, role: 'FUNDER', label: 'FUNDER', address: 'F', sol: 1, usdp: 1e7 },
+    { index: 1, role: 'CREATOR', label: 'CREATOR', address: 'C', sol: 0.3, usdp: 95_000 },
+    { index: 32, role: 'CREATOR', label: 'CREATOR-02', address: 'C2', sol: 0.3, usdp: 400_000 },
+  ];
+  const p = plan(r, 'topup', { creatorUsdpMin: 300_000, creatorUsdpInit: 900_000 });
+  assert.deepEqual(p.transfers.filter((t) => t.kind === 'USDP').map((t) => [t.label, t.amount]), [['CREATOR', 805_000]]);
+});
